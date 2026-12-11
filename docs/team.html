@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh"><head>
+<html lang="zh">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="60">
 <script>
 /* 主题:light(默认)/ dark / system,存在 localStorage 'vr-theme',整个网站共用 */
 (function () {
@@ -25,24 +25,489 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY) { pref = e.newValue || 'light'; changed(); } });
 })();
 </script>
-<title>爆款雷达 · 还在加载</title>
+<title>工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{color-scheme:light;--bg:#f5f6fa;--text:#151b26;--muted:#586276;--faint:#8a93a4;--ring:#dfe3ea}
-  :root[data-theme="dark"]{color-scheme:dark;--bg:#0a0d13;--text:#e8e8ea;--muted:#9a9aa2;--faint:#6e6e78;--ring:#2a2f3a}
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-       background:var(--bg);color:var(--text);text-align:center;padding:24px;
-       font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-  .spin{width:34px;height:34px;margin:0 auto 26px;border:3px solid var(--ring);
-        border-top-color:#ff785a;border-radius:50%;animation:s 1s linear infinite}
-  @keyframes s{to{transform:rotate(360deg)}}
-  h1{font-size:23px;margin:0 0 14px;font-weight:600}
-  p{margin:8px 0;color:var(--muted);font-size:15px;line-height:1.75}
-  .hint{margin-top:30px;font-size:13.5px;color:var(--faint)}
-  @media(prefers-reduced-motion:reduce){.spin{animation:none}}
-</style></head><body><div>
-  <div class="spin"></div>
-  <h1>你的页面还在加载中,请稍等</h1>
-  <p>第一次大约需要 20-60 分钟。</p>
-  <p>这一页会自己刷新,你可以先去忙别的。</p>
-  <p class="hint">等很久都没变?回到安装 SOP 第 7 步,<br>到仓库的 Actions 看 Sync Content 有没有跑完。</p>
-</div></body></html>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6fa; --card: #ffffff; --card-hi: #f2f4f8; --border: #e1e5ed; --border-hi: #c8d0dd;
+    --text: #151b26; --muted: #586276; --faint: #8a93a4; --accent: #2563eb; --green: #11905a;
+    --orange: #c2690b; --pink: #d6336c; --red: #d92d2d; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #e0561f;
+    --header-bg: rgba(245,246,250,.88); --inset: #f5f6fa; --embed: #eceff5;
+    --shim-a: #eceff5; --shim-b: #f8f9fc; --scroll: #c8d0dd; --scroll-hi: #a9b3c3; --ghost: #b3bccb;
+    --cnt-bg: rgba(21,27,38,.06); --shadow: rgba(30,40,60,.13); --overlay: rgba(245,246,250,.92);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0a0d13; --card: #11151d; --card-hi: #151a24; --border: #1d2430; --border-hi: #2c3546;
+    --text: #e8ecf3; --muted: #8a94a6; --faint: #5b6577; --accent: #5ea1ff; --green: #3fd68f;
+    --orange: #f0a33f; --pink: #ff6b9d; --red: #ff5c5c; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #ff7a4d;
+    --header-bg: rgba(10,13,19,.86); --inset: #0c0f16; --embed: #080b10;
+    --shim-a: #0b0e15; --shim-b: #121826; --scroll: #232c3b; --scroll-hi: #2c3546; --ghost: #2c3546;
+    --cnt-bg: rgba(255,255,255,.06); --shadow: rgba(0,0,0,.45); --overlay: rgba(6,8,12,.88);
+  }
+  :root {
+    --font:'Inter',-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+    --disp:'Space Grotesk','Inter','PingFang SC','Microsoft YaHei',sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:var(--font); -webkit-font-smoothing:antialiased; }
+  ::selection { background:rgba(94,161,255,.3); }
+  ::-webkit-scrollbar { width:10px; } ::-webkit-scrollbar-thumb { background:var(--scroll); border-radius:8px; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+  .ic { width:14px; height:14px; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; flex:none; }
+
+  header { position:sticky; top:0; z-index:50; background:var(--header-bg);
+    backdrop-filter:blur(14px); border-bottom:1px solid var(--border); padding:13px 20px; }
+  .hrow { display:flex; flex-wrap:wrap; gap:10px; align-items:center; max-width:1200px; margin:0 auto; }
+  .brand { display:flex; align-items:center; gap:10px; margin-right:auto; }
+  .mark { width:31px; height:31px; border-radius:9px; display:grid; place-items:center;
+    background:linear-gradient(135deg,var(--fire1),var(--fire2)); box-shadow:0 4px 16px rgba(255,92,80,.35); }
+  .mark .ic { width:17px; height:17px; color:#fff; }
+  h1 { font-family:var(--disp); font-size:16.5px; font-weight:700; line-height:1.15; }
+  h1 small { display:block; color:var(--faint); font-family:var(--font); font-weight:400; font-size:10.5px; }
+  .me { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); cursor:pointer;
+    background:var(--card); border:1px solid var(--border); border-radius:10px; padding:7px 12px;
+    transition:border-color .18s; }
+  .me:hover { border-color:var(--border-hi); }
+  .me b { color:var(--text); }
+
+  nav { display:flex; gap:7px; max-width:1200px; margin:12px auto 0; flex-wrap:wrap; }
+  .ntab { display:inline-flex; align-items:center; gap:7px; background:var(--card);
+    border:1px solid var(--border); border-radius:999px; padding:7px 16px; font-size:13.5px;
+    color:var(--muted); cursor:pointer; user-select:none; transition:all .18s; }
+  .ntab:hover { border-color:var(--border-hi); color:var(--text); }
+  .ntab.on { color:var(--text); background:linear-gradient(135deg,rgba(255,138,61,.15),rgba(255,77,109,.15));
+    border-color:rgba(255,120,90,.45); }
+
+  main { max-width:1200px; margin:22px auto; padding:0 20px; }
+  .page { display:none; } .page.on { display:block; }
+
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  .stat { flex:1; min-width:130px; background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:14px 16px; }
+  .stat .v { font-family:var(--disp); font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat .l { color:var(--faint); font-size:12px; margin-top:2px; }
+  .stat.sh .v { color:var(--orange); } .stat.dn .v { color:var(--green); } .stat.pd .v { color:var(--accent); }
+
+  section { background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:16px 18px; margin-bottom:16px; }
+  section h2 { font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  section h2 .ic { color:var(--orange); }
+  section h2 small { color:var(--faint); font-weight:400; font-size:11.5px; margin-left:auto; }
+  .row { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--border);
+    font-size:13px; flex-wrap:wrap; }
+  .row .hookline { flex:1; min-width:200px; color:var(--text); overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; }
+  .row .hookline small { color:var(--faint); display:block; font-size:11px; margin-top:1px; }
+  .row .who2 { color:var(--accent); text-decoration:none; font-weight:600; font-size:12px; white-space:nowrap; }
+  .xb { font-family:var(--disp); font-weight:600; font-size:11px; color:var(--orange);
+    border:1px solid rgba(240,163,63,.4); background:rgba(240,163,63,.07); border-radius:99px;
+    padding:2px 8px; white-space:nowrap; }
+  .pill { display:inline-flex; align-items:center; gap:4px; background:var(--inset); color:var(--muted);
+    border:1px solid var(--border); border-radius:9px; padding:5.5px 10px; font-size:11.5px;
+    cursor:pointer; text-decoration:none; font-family:var(--font); transition:all .18s; white-space:nowrap; }
+  .pill .ic { width:11px; height:11px; }
+  .pill:hover { color:var(--accent); border-color:rgba(94,161,255,.5); }
+  .pill.ok:hover { color:var(--green); border-color:rgba(63,214,143,.5); }
+  .pill.bad:hover { color:var(--red); border-color:rgba(255,92,92,.5); }
+  .none { color:var(--faint); font-size:13px; padding:14px 0 6px; }
+
+  .act { display:flex; gap:9px; padding:7px 0; border-top:1px solid var(--border);
+    font-size:12.5px; color:var(--muted); }
+  .act time { color:var(--faint); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .act b { color:var(--text); font-weight:600; }
+  .act .to { color:var(--orange); }
+
+  #radarWrap { height:calc(100vh - 150px); min-height:500px; border:1px solid var(--border);
+    border-radius:16px; overflow:hidden; }
+  #radarWrap iframe { width:100%; height:100%; border:0; }
+
+  .sop { max-width:820px; }
+  .sop h3 { font-size:15px; margin:22px 0 10px; display:flex; gap:8px; align-items:center; }
+  .sop h3 .ic { color:var(--orange); }
+  .sop ol { margin:0 0 8px 22px; color:var(--muted); font-size:13.5px; line-height:1.9; }
+  .sop ol b { color:var(--text); }
+  .sop p { color:var(--muted); font-size:13px; line-height:1.7; margin-bottom:6px; }
+  .sop table { border-collapse:collapse; font-size:13px; margin:8px 0; }
+  .sop td, .sop th { border:1px solid var(--border); padding:7px 14px; color:var(--muted); }
+  .sop th { color:var(--text); background:var(--card-hi); }
+
+  #mission { border:1px solid rgba(255,120,90,.35); border-radius:16px; padding:15px 18px;
+    margin-bottom:14px; background:linear-gradient(135deg,rgba(255,138,61,.10),rgba(255,77,109,.10)); }
+  #mission .mt { font-weight:600; font-size:14px; display:flex; gap:8px; align-items:center; }
+  #mission .mt .ic { color:var(--orange); }
+  #mission .md { color:var(--muted); font-size:12.5px; margin-top:5px; line-height:1.6; }
+  #mission .md b { color:var(--text); font-family:var(--disp); }
+  #overlay { position:fixed; inset:0; background:var(--overlay); backdrop-filter:blur(6px);
+    z-index:200; display:none; place-items:center; }
+  #overlay.show { display:grid; }
+  .obox { background:var(--card); border:1px solid var(--border-hi); border-radius:18px;
+    padding:28px 30px; width:min(92vw,380px); }
+  .obox h2 { font-family:var(--disp); font-size:18px; margin-bottom:6px; }
+  .obox p { color:var(--muted); font-size:13px; margin-bottom:16px; }
+  .obox input, .obox select { width:100%; background:var(--inset); color:var(--text);
+    border:1px solid var(--border); border-radius:10px; padding:10px 13px; font-size:14px;
+    font-family:var(--font); margin-bottom:11px; }
+  .obox input:focus, .obox select:focus { border-color:var(--accent); outline:none; }
+  .obox button { width:100%; background:linear-gradient(135deg,var(--fire1),var(--fire2));
+    color:#fff; border:0; border-radius:10px; padding:11px; font-size:14px; font-weight:600;
+    font-family:var(--font); cursor:pointer; }
+  .obox button:active { transform:scale(.98); }
+
+  #toast { position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(8px);
+    background:var(--card-hi); border:1px solid var(--border-hi); border-radius:11px;
+    padding:11px 20px; font-size:13px; display:none; z-index:300; opacity:0;
+    box-shadow:0 12px 32px var(--shadow); transition:opacity .2s, transform .2s; }
+  #toast.show { display:block; opacity:1; transform:translateX(-50%) translateY(0); }
+  .theme { display: inline-flex; gap: 2px; padding: 3px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px; }
+  .theme button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px;
+    border: 0; border-radius: 7px; background: transparent; color: var(--faint); cursor: pointer;
+    transition: color .18s, background .18s; }
+  .theme button:hover { color: var(--text); }
+  .theme button[aria-pressed="true"] { background: var(--card-hi); color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--border-hi); }
+  .theme .ic { width: 15px; height: 15px; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none!important; transition:none!important; } }
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="m10 8 6 4-6 4Z"/><rect x="2" y="4" width="20" height="16" rx="3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+</svg>
+<header>
+  <div class="hrow">
+    <div class="brand">
+      <div class="mark"><svg class="ic"><use href="#i-flame"/></svg></div>
+      <h1>工作台<small id="updated"></small></h1>
+    </div>
+    <div class="theme" role="group" aria-label="主题">
+      <button type="button" data-t="light" title="浅色" aria-label="浅色"><svg class="ic"><use href="#i-sun"/></svg></button>
+      <button type="button" data-t="dark" title="深色" aria-label="深色"><svg class="ic"><use href="#i-moon"/></svg></button>
+      <button type="button" data-t="system" title="跟随系统" aria-label="跟随系统"><svg class="ic"><use href="#i-monitor"/></svg></button>
+    </div>
+    <div class="me" id="meBtn" title="点击修改身份">
+      <svg class="ic"><use href="#i-user"/></svg><span id="meLabel">未登记</span>
+    </div>
+  </div>
+  <nav>
+    <div class="ntab on" data-p="work"><svg class="ic"><use href="#i-clock"/></svg>今日工作</div>
+    <div class="ntab" data-p="radar"><svg class="ic"><use href="#i-radar"/></svg>爆款雷达</div>
+    <div class="ntab" data-p="sop"><svg class="ic"><use href="#i-book"/></svg>SOP</div>
+  </nav>
+</header>
+<main>
+  <div class="page on" id="p-work">
+    <div id="mission"></div>
+    <div class="stats">
+      <div class="stat pd"><div class="v" id="stPending">–</div><div class="l">未处理(待挑选)</div></div>
+      <div class="stat sh"><div class="v" id="stShoot">–</div><div class="l">拍摄中</div></div>
+      <div class="stat dn"><div class="v" id="stDone">–</div><div class="l">已处理</div></div>
+    </div>
+    <section id="secShoot">
+      <h2><svg class="ic"><use href="#i-video"/></svg>拍摄中队列<small>做完一条,点「完成」</small></h2>
+      <div id="shootList"></div>
+    </section>
+    <section id="secPick">
+      <h2><svg class="ic"><use href="#i-flame"/></svg>本周待挑选爆款 Top 8<small>看中就点「选中拍摄」,细看去爆款雷达</small></h2>
+      <div id="pickList"></div>
+    </section>
+  </div>
+  <div class="page" id="p-radar"><div id="radarWrap"></div></div>
+  <div class="page sop" id="p-sop">
+    <section>
+      <h3><svg class="ic"><use href="#i-flame"/></svg>SOP-01 · Marketer 每周选题流程(周一,约30分钟)</h3>
+      <ol>
+        <li>打开<b>爆款雷达</b>,点快筛「<b>真爆款 ×2+</b>」+「<b>近7天</b>」</li>
+        <li>看「爆款热词」确认本周主题方向(热词越多的主题越优先)</li>
+        <li>挑 <b>3–5 条</b>适合改编的。标准:话题跟我们相关 / Hook 可复制 / 我们拍得出来</li>
+        <li>每条点「<b>Brief</b>」复制 → 发到拍摄群</li>
+        <li>把选中的卡片<b>拖到「拍摄中」</b></li>
+        <li>明显不适合的拖「跳过」,保持未处理越少越好</li>
+      </ol>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-video"/></svg>SOP-02 · Content Creator 拍摄改编流程(每条 ≤1天)</h3>
+      <ol>
+        <li>打开工作台「<b>今日工作</b>」,看拍摄中队列,从最旧的开始</li>
+        <li>打开原帖看 <b>3 遍</b>:第1遍看整体 / 第2遍拆 Hook(前3秒为什么让人停下) / 第3遍记结构(几个镜头、什么节奏)</li>
+        <li><b>改编不照抄</b>:换成我们的案例、口吻、行业。保留结构,替换内容</li>
+        <li>拍摄 → 剪辑。<b>前3秒必须有钩子</b>,字幕开头即出</li>
+        <li>发布后回到工作台,该条点「<b>完成</b>」</li>
+      </ol>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-book"/></svg>SOP-03 · 状态定义(团队统一语言)</h3>
+      <table>
+        <tr><th>状态</th><th>意思</th><th>谁负责改</th></tr>
+        <tr><td>未处理</td><td>还没人筛选过</td><td>Marketer 每周清理</td></tr>
+        <tr><td>拍摄中</td><td>已选中,正在改编/拍摄/剪辑</td><td>Marketer 选中时拖入</td></tr>
+        <tr><td>已处理</td><td>已发布或已完成改编</td><td>Creator 完成时点</td></tr>
+        <tr><td>跳过</td><td>不适合我们,不再考虑</td><td>任何人</td></tr>
+      </table>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-radar"/></svg>SOP-04 · 看到「引流」标签的帖子怎么学</h3>
+      <p>带「引流」标的帖子,重点<b>不是内容,是漏斗</b>。记录三件事:</p>
+      <ol>
+        <li>留言<b>关键词</b>是什么?(例:留言「Start」)</li>
+        <li>送的<b>诱饵</b>是什么?(模板 / 课程 / 清单)</li>
+        <li>之后导去<b>哪里</b>?(DM 自动回复 → 链接 → 报名页)</li>
+      </ol>
+      <p>好的打法直接抄结构,用我们的 GHL / ManyChat 实现。</p>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-user"/></svg>SOP-05 · 竞对名单管理(发现好账号就加进来)</h3>
+      <ol>
+        <li>打开 Supabase「<b>competitors</b>」表,加一行</li>
+        <li><b>Username</b>:贴账号名或 IG <b>主页</b>链接都行(带 ?igsh= 参数没关系;不要贴帖子链接)</li>
+        <li><b>Tracker</b>:选 IG Competitors 或 AI Competitors</li>
+        <li><b>Active</b>:打勾✅ — <b>没勾不会抓</b></li>
+        <li>每周一自动生效;停止追踪 = 取消勾,不用删行</li>
+      </ol>
+      <p>加账号的标准:跟我们领域相关 / 内容有爆款相 / 值得学。发现雷达里某账号长期没爆款,把它 Active 取消,腾出额度换新的。</p>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-user"/></svg>SOP-06 · 第一次设置 & 常见问题</h3>
+      <ol>
+        <li><b>登记身份:</b>第一次打开工作台会弹「你是谁」→ 输名字、选角色。这决定你看到的任务卡和排版</li>
+        <li><b>直接改状态:</b>雷达里把卡片拖到上方分类,或用卡片下拉选。看到绿色 ✓ 就成了。<b>不需要输任何密钥</b> —— 这套系统天生只允许改状态,改不了别的数据,所以安全无需登录</li>
+      </ol>
+      <p><b>常见问题:</b></p>
+      <table>
+        <tr><th>现象</th><th>原因</th><th>解决</th></tr>
+        <tr><td>改了状态没反应 / 报错</td><td>网络断了,或页面是旧版</td><td>刷新页面(Ctrl+Shift+R)再试</td></tr>
+        <tr><td>队友改的状态我看不到</td><td>页面最多 10 分钟同步一次</td><td>刷新页面即可;自己的改动是即时的</td></tr>
+        <tr><td>网页打不开 / 数据是空的</td><td>每周自动更新那天可能还在跑</td><td>等 1 小时后再开;还不行找老板看 GitHub Actions</td></tr>
+      </table>
+      <p>状态存在云端(Supabase),换电脑、关机都不会丢,全团队实时共享。</p>
+    </section>
+  </div>
+</main>
+<div id="overlay"><div class="obox">
+  <h2>👋 你是谁?</h2>
+  <p>登记一次,方便团队知道是谁在操作。</p>
+  <input id="oName" placeholder="你的名字" maxlength="20">
+  <select id="oRole">
+    <option value="Marketer">Marketer(选题/投放)</option>
+    <option value="Content Creator">Content Creator(拍摄/剪辑)</option>
+    <option value="Boss">Boss</option>
+  </select>
+  <button id="oSave">进入工作台</button>
+</div></div>
+<div id="toast"></div>
+<script id="data" type="application/json">[{"id": "DafaoWthXVh", "tracker": "WMAW 竞对", "competitor": "art.melody.culturalcentre", "caption": "看完《给阿嬷的情书》，心里有很多感触。\n\n本来以为这是一部很煽情的电影，所以拖了很久才去看。\n\n但看完之后发现，它其实处理得很平淡，却静水流深，非常克制。\n\n两个未曾谋面的女性，在漫长艰苦的岁月里，互相托举彼此的命运。\n\n这是我今年看过最浪漫的电影之一。\n\n很多时候，我们总以为还有很多时间，\n可以陪伴、可以表达爱、可以说谢谢。\n\n但原来最珍贵的，不是拥有多少，\n而是在还来得及的时候，好好珍惜身边的人。\n\n爱，也许不常说出口，\n却一直都在❤️\n\n用古筝弹奏这首《月下煮茶》，\n送给每一份藏在心里的温柔与思念🌙\n\n如果你也喜欢古筝那份宁静与温柔，\n\n欢迎来到艺家，\n一起感受古筝的美。\n\n📍Bandar Sri Damansara\n📩 欢迎私讯了解体验课或课程详情。\n\n让音乐成为生活里最美好的陪伴。\n\n#月下煮茶 #给阿嬷的情书 #ewenmusic #古筝cover #艺家文化中心", "transcript": "� passport my passport my amount of money my amount of my area my amount of money myא thumb- 비 audiences that kind of he", "brk": "Hook类型: 情感共鸣/热点借势\n结构: 热门电影观后感 → 引申到珍惜眼前人与爱 → 关联古筝音乐演奏与招生\n为什么火: 借势热门电影引发情感共鸣，顺理成章将古筝的温柔意境与人文关怀结合，打动人心。\n改编角度: 魏老师艺术坊可借近期热门影视或节日，用古筝或二胡弹奏一曲，配文“珍惜陪伴”，顺势推广RM80体验课。", "my": "很多时候我们总以为还有很多时间去学想学的乐器。\n\n本来以为学音乐一定要从小开始基础扎实，或者觉得自己现在已经是成人了肯定学不会。\n\n但其实不管几岁，只要你想开始，随时都可以。\n\n今天和大家分享三个很多成人和学生在学的学音乐方法。\n\n第一个方法是直接来上体验课。\n只要 RM80 就能先来试试看自己对什么乐器感兴趣。\n上完之后可以更清楚知道自己适合哪一种。\n\n第二个方法是选择适合自己的上课方式。\n你可以选择 RM200 的一对一课程，也可以选择 RM420 的 Group class 团体班。\n团体班四个人就能开班，还会包含乐器笛子，大家一起学更有伴。\n\n第三个方法是搭配一站式的乐器买卖和维修服务。\n不管是买中西乐器，还是需要换弦和调音，我们都可以帮您处理。\n买乐器还会送三次免费调音服务。\n\n以前很多人想学音乐，都卡在不知道从哪里开始找老师或者觉得乐器太贵。\n现在有了我们的华乐和西乐一站式服务，从买乐器到上课都能轻松搞定。\n\n请让我们知道您之前有学过吗？是小孩还是成人学习呢？\nWe have both chinese and western instruments & many more Services :)", "tags": "月下煮茶, 给阿嬷的情书, ewenmusic, 古筝cover, 艺家文化中心", "bait": false, "type": "Video", "likes": 177, "comments": 4, "er": 24.66, "followers": 734, "date": "2026-07-07", "url": "https://www.instagram.com/p/DafaoWthXVh/", "video": true, "ratio": 0, "score": 25.75, "status": "未处理", "x": 2.4}, {"id": "De_UFRAPvlJ", "tracker": "WMAW 竞对", "competitor": "juliettemusic_academy", "caption": "Viva Falla 🇪🇸✨\n\nAn evening of passion, colour and song, celebrating the music of Manuel de Falla.\n\n🎤 Yee Fen Lim, vocalist\n🎹 Cadis Lee, piano\n🎙️ Juan Jose, speaker\n\n📅 Lecture & Concert · 25 August 2026\nPresented by Juliette Music & Arts Academy, with thanks to the Embassy of Spain in Malaysia 🤍\n\nFull video on our YouTube channel. Link in bio.\n\n#VivaFalla #ManuelDeFalla #JulietteMusic #ClassicalMusic #SpanishSong", "transcript": "Ahe, walks Pix S really six Ten Ten Ten Ten Di di Qu Va nda ble ndi jitigh bruht lak ndito castei ichu au ventar nda ¬len alko definitely nda lie dos srikan nda manufacturers Ah-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a! Porta unaktion", "brk": "Hook类型: 身份共鸣与活动预告\n结构: 精彩演出现场片段 → 艺术家阵容与曲目介绍 → 预告完整视频引导跳转主页\n为什么火: 高品质的西班牙古典音乐现场演出片段极具视听吸引力，瞬间抓住音乐爱好者的眼球\n改编角度: 结合魏老师音乐艺术坊的商演/乐团实力，发布婚礼或活动现场的小型乐团演奏片段，直接吸引活动策划经理或追求品质婚礼的新人", "my": "想要学音乐却觉得自己年纪太大或者完全来不及了吗\n\n很多人以为学乐器一定要从小开始，长大后就只能看看，或者觉得找老师上课费用一定特别高，完全不敢尝试\n\n其实不是这样的，不管是小孩还是成人，只要找到对的方法，随时都可以开始接触华乐和西乐\n\n1. 参加我们的音乐课程 Group，这个课程非常适合想要一起学习的朋友，只要满4人就能开班，每人只需要RM420就能上12堂课，而且连笛子都直接包在里面，不用自己另外去买，上起课来轻松又没有压力\n2. 如果你平时时间比较少或者想更有针对性，可以选择1对1课程，每堂课是RM200，老师会根据你的基础慢慢带你练习，不管是线上还是实体都可以安排，按照你的节奏来学最重要\n3. 刚开始不确定自己适合什么的话，可以直接预约一次Trial，只需要RM40，先来上一次课感受一下老师的教学方式，看看自己喜不喜欢这个声音，然后再决定要不要继续学\n\n以前大家想学音乐都要到处打听，不知道去哪里找靠谱的老师，也不知道买什么乐器才不会被坑\n\n现在只要让我们知道你之前有没有学过，是小孩还是成人要学，我们就能帮你安排合适的课程和老师\n\n请让我们知道您之前有学过吗？是小孩还是成人学习呢？\nWe have both chinese and western instruments & many more Services :)", "tags": "VivaFalla, ManuelDeFalla, JulietteMusic, ClassicalMusic, SpanishSong", "bait": false, "type": "Video", "likes": 60, "comments": 2, "er": 12.86, "followers": 482, "date": "2026-10-27", "url": "https://www.instagram.com/p/De_UFRAPvlJ/", "video": true, "ratio": 0, "score": 13.69, "status": "未处理", "x": 1.8}, {"id": "DdLt536Pcin", "tracker": "WMAW 竞对", "competitor": "juliettemusic_academy", "caption": "Today marks a very meaningful milestone — my Steinway Educational Partner Conferment Ceremony. 🎹\n\nI’m deeply grateful to my family, and to everyone who has walked alongside me, supported me, and contributed to this journey. What began as a vision has grown into something I am truly proud to nurture and build.\n\nThis recognition is not only a personal achievement, but also a reminder of the responsibility and privilege of continuing to cultivate music, creativity and confidence in the next generation.\n\nThank you to everyone who has been part of this journey. I look forward to what lies ahead. 🤍  #steinwayeducationalpartner  #steinwaymalaysia", "transcript": "I'm so proud of you. Look at who you've become. Every single thing you've been through made you who you are. And look what you've done. I'm so proud of you. Stand it in your moment.", "brk": "Hook类型: 身份共鸣\n结构: 情感独白 → 个人成就展示 → 展望未来与感谢\n为什么火: 用自我对话的温暖口播搭配里程碑时刻,极具情绪价值与信任背书\n改编角度: 魏老师可借华乐/西乐考级或教学里程碑,用第一人称口播“感谢当年坚持的自己”,顺势推出新开班的Group Class招生", "my": "很多家长觉得学音乐很难，以为一开始就要买很贵的乐器。\n\n其实大家常常以为，学音乐一定要花大钱买高级设备。\n\n真正让孩子坚持下来的，其实是选对适合的班。\n\n如果你也想让孩子开始学音乐，可以试试这三个方法。\n\n第一，可以先从团体课开始。比如我们的音乐课程 Group，RM420 包 12 堂课，还包含笛子。不用一开始就承担很大的费用。\n\n第二，可以先让孩子参加试课。我们有提供 RM80 的 Trial，先看看孩子是不是真的喜欢那个声音。\n\n第三，可以根据年龄和基础来选择。如果是 15 岁左右的学生，住在附近的话，可以来问问看我们提供华乐和西乐一站式音乐服务。\n\n以前很多学生想学音乐，不知道该从哪里开始，常常卡在不知道选什么乐器。\n\n现在您可以直接联系我们，请让我们知道您之前有学过吗，是小孩还是成人学习呢？\n\nWe have both chinese and western instruments & many more Services :)", "tags": "steinwayeducationalpartner, steinwaymalaysia", "bait": false, "type": "Video", "likes": 48, "comments": 5, "er": 11.0, "followers": 482, "date": "2026-09-12", "url": "https://www.instagram.com/p/DdLt536Pcin/", "video": true, "ratio": 0, "score": 13.07, "status": "未处理", "x": 1.7}, {"id": "DgMJPtOlx4e", "tracker": "WMAW 竞对", "competitor": "juliettemusic_academy", "caption": "🎼 Step onto the podium with Prof. Sigmund Thorp.\r\n\r\nJoin us for a 4-day intensive conducting masterclass, focused on practical conducting technique, musical interpretation, score preparation and effective ensemble leadership.\r\n\r\n📅 18 – 21 January 2027\r\n📍 Juliette Music & Arts Academy\r\n\r\nWorking directly with a string orchestra and a professional pianist, active participants receive real podium time, alongside focused training in:\r\n• Physical mechanics & baton technique\r\n• Expressive & interpretive gesture\r\n• Score study & analytical application\r\n• Ensemble leadership & rehearsal pedagogy\r\n\r\n🎻 Repertoire with string orchestra\r\nEdvard Grieg – Holberg Suite, Op. 40\r\nJean Sibelius – Andante Festivo\r\nIgor Stravinsky – Concerto in D for String Orchestra, I. Vivace\r\n\r\n✨ Active participants receive\r\n• 65 min podium time with string orchestra\r\n• 50 min podium time with professional pianist\r\n• 9 hours of conducting technique\r\n• Final Concert performance (venue TBC)\r\n• Certificate of Participatio", "transcript": "", "brk": "Hook类型: 身份共鸣与大师班稀缺名额直击\n结构: 大师出场痛点痛击 → 4天密集训练与实操交付 → 极少名额倒计时促单\n为什么火: 权威专家背书配合极具含金量的实操时长与演出机会,精准吸引专业音乐进阶人群\n改编角度: 聚焦魏老师音乐艺术坊的全新团体班(Group Class),主打包乐器小班制与零基础轻松入门,吸引附近想学音乐的成人或学生。", "my": "想学音乐不知道怎么开始吗\n\n很多人以为学乐器一定要从小练起，或者觉得家里地方小、没有基础，就学不会华乐和西乐。\n\n其实完全不是这样。\n\n我们提供华乐和西乐一站式音乐服务。\n\n1. 音乐课程。我们有线上、实体、团体、上门和校园课程，您可以选择音乐课程 Group，最低 4 人成班，学费是 RM420 包乐器，总共 12 堂，也可以选音乐课程 1对1，学费是 RM200，或者先尝试 Trial，学费是 RM80。\n2. 乐器和配件买卖。我们提供中西乐器购买，比如古筝价格在 RM1600 到 RM8750 之间，笛子价格在 RM250 到 RM1090 之间，买乐器还送 3 次免费调音。\n3. 乐器维修服务。我们提供换弦、调音和技术性的维修服务，让您的乐器保持好状态。\n\n以前住在附近的客户，想学音乐又怕学不会，只能自己摸索，进度很慢。\n\n现在用对方法，来这里直接开始学习，不仅能选适合自己的课程，还能解决乐器购买和维修的问题。\n\n请让我们知道您之前有学过吗？是小孩还是成人学习呢？\n\nWe have both chinese and western instruments & many more Services :)", "tags": "JulietteMusic, ConductingMasterclass, SigmundThorp, Conducting, StringOrchestra", "bait": false, "type": "Carousel", "likes": 57, "comments": 2, "er": 12.24, "followers": 482, "date": "2026-11-26", "url": "https://www.instagram.com/p/DgMJPtOlx4e/", "video": false, "ratio": 0, "score": 13.07, "status": "未处理", "x": 1.7}, {"id": "DXa_YX8BLjD", "tracker": "WMAW 竞对", "competitor": "art.melody.culturalcentre", "caption": "把《情深深雨蒙蒙》\n换一种方式呼吸\n\n小时候听是爱情\n现在再弹\n多了一点温柔\n\n没有歌词\n却更有画面\n\n用古筝\n重新说一遍这个故事\n\n你听到的是爱情\n还是回忆？\n\n#古筝教学\n#情深深雨蒙蒙 \n#音乐日常\n#演奏分享\n#东方美学", "transcript": "", "brk": "Hook类型: 身份共鸣与怀旧情怀直击\n结构: 经典旋律前奏引出 → 古筝纯音乐演绎 → 抛出情感共鸣问题\n为什么火: 用大众熟知的童年金曲配上国风乐器，精准唤醒华人群体的集体回忆与情绪价值\n改编角度: 魏老师可拍一段用中西乐器（如笛子或古筝）演奏经典华语金曲，引导本地学生或成人找回小时候的音乐梦，顺势推RM80体验课或Group Class。", "my": "小时候听觉得只是普通的旋律，现在自己学了才知道，有些歌换个乐器弹，味道完全不一样。\n\n很多人以为学华乐一定要从小练起，或者觉得去琴行学琴要花很多钱、要找很难懂的曲子。\n\n其实不是。\n\n只要选对方法，成人也可以从自己喜欢的歌开始学。\n\n第一，你可以先尝试学 Group class。\n\n目前我们在 Kinrara、Cheras 和 Subang 都有开课。\n\n这个课程适合 4 人以上的团体，一期 12 堂课，学费是 RM420，而且还包乐器，比如笛子。\n\n第二，如果你想专注学一门乐器，也可以选 1对1 课程。\n\n学费是 RM200，老师会根据你的程度慢慢带，不用担心跟不上。\n\n第三，如果你还不确定自己适合什么，可以先报名 Trial 体验课。\n\n体验课只需要 RM80，你可以先来试试看。\n\n我们提供华乐和西乐一站式音乐服务，不管你是想学古筝、笛子，还是其他乐器，我们都有。\n\n以前想学音乐不知道去哪里找老师，常常买错乐器，或者找不到适合自己的班。\n\n现在你可以直接告诉我们你想学什么乐器，我们来帮你安排。\n\n请让我们知道您之前有学过吗？是小孩还是成人学习呢？\n\nWe have both chinese and western instruments & many more Services :)", "tags": "古筝教学, 情深深雨蒙蒙, 音乐日常, 演奏分享, 东方美学", "bait": false, "type": "Video", "likes": 67, "comments": 4, "er": 9.67, "followers": 734, "date": "2026-04-22", "url": "https://www.instagram.com/p/DXa_YX8BLjD/", "video": true, "ratio": 0, "score": 10.76, "status": "未处理", "x": 1.0}, {"id": "DgHDmDvmfSf", "tracker": "WMAW 竞对", "competitor": "art.melody.culturalcentre", "caption": "谢谢 Soul Space 3.0 的邀请 🤍✨ @soulspace.official @hishikotattoo \n\n那天一下在摊位敲颂钵，一下跑到草地上弹古筝。\n忙归忙，回头看照片，还是觉得那天好好玩！\n\n这次把《一问一疗》带到了市集\n心里有件事想问，可以选紫微、奇门或风水做单题咨询\n逛累了，也可以坐下来体验灵气和颂钵音疗，\ncharge 一下电 ✨🍀\n\n谢谢晴明的伙伴们一起顾摊\n@johnouyoung_qm \n也谢谢来找我们聊天、体验的朋友，\n还有在草地上停下来听《弦音共振》的你们🥰🌷\n\n很开心能和两位好伙伴一起，把古筝和颂钵带上舞台\n@joylim_jy  @junc103 \n\n也谢谢我们的漂亮摄影师，\n把台上台下的这些瞬间都拍了下来 🫶🏻\n\n#SoulSpace #落日以后 #一问一疗 #弦音共振 #古筝颂钵灵气音疗", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 活动现场回顾 → 沉浸体验展示 → 感谢伙伴与观众\n为什么火: 用松弛的市集生活切片展现传统乐器魅力，引发向往。\n改编角度: 拍魏老师团队在商演或草地快闪弹古筝/颂钵的治愈瞬间，引流RM80体验课。", "my": "总想学点音乐又不知道怎么开始吗？\n\n很多人以为学音乐一定要从小练起，或者觉得华乐西乐很难上手，要花很多时间去慢慢摸索。\n\n其实不是这样的，只要找对方法，不管是小孩还是成人学习，都能找到适合自己的节奏。\n\n今天和您分享三个开始学音乐的好方法。\n\n第一点，您可以尝试加入音乐课程 Group。\nGroup class 的价格是 RM420，最少 4 个人就能开班，还会包乐器比如笛，一共是 12 堂课。\n跟朋友一起上课不仅更有动力，还能互相配合，学起来比较轻松。\n\n第二点，如果您想要更针对性的指导，可以选 1 对 1 课程。\n1 对 1 课程的价格是 RM200，老师会根据您的进度来调整教学内容。\n不管是想学华乐还是西乐，都能按照您的需求来慢慢进步。\n\n第三点，如果您还在犹豫不知道自己适不适合，可以先预约 Trial。\nTrial 的价格是 RM80，您可以先来体验看看老师的上课方式。\n亲自感受一下乐器的声音，才知道自己是不是真的喜欢。\n\n以前很多客户想学音乐却卡在不知道选哪一种课程，也担心自己学不会。\n现在有了我们的一站式音乐服务，不管是线上、实体、团体还是上门，都能根据您的时间来安排。\n\n请让我们知道您之前有学过吗？是小孩还是成人学习呢？\n您可以直接私信我们，让我们知道您对什么乐器或服务感兴趣。\n\nWe have both chinese and western instruments & many more Services :)", "tags": "SoulSpace, 落日以后, 一问一疗, 弦音共振, 古筝颂钵灵气音疗", "bait": false, "type": "Carousel", "likes": 65, "comments": 3, "er": 9.26, "followers": 734, "date": "2026-11-24", "url": "https://www.instagram.com/p/DgHDmDvmfSf/", "video": false, "ratio": 0, "score": 10.08, "status": "未处理", "x": 0.9}, {"id": "DgqraVdxBo0", "tracker": "WMAW 竞对", "competitor": "juliettemusic_academy", "caption": "A look back at our Piano Masterclass with Anna Vienna Ho 🎹\n\nOn 21 July 2026, we were delighted to welcome Anna, a guest pianist, composer and soprano, to Juliette Music & Arts Academy in Cheras.\n\nOur participants played for her and learnt so much from her coaching. It was a joy to watch.\n\nThank you, Anna, for sharing your time and your music with us. 🎶\n\nThank you to our participants for playing so bravely, and to the parents for your support. 💛\n\nFollow us for news of future masterclasses with visiting artists.\n\n#juliettemusic #juliettemusicandarts #pianomasterclass #annaviennaho #pianolessons cheras kualalumpur musicacademy", "transcript": "ഇര� tonerതക� argent awesomeതമ�到了മুാാuxe� solem�ু", "brk": "Hook类型: 成果展示\n结构: 嘉宾出场介绍 → 学员现场演奏与指导 → 鸣谢与下期预告\n为什么火: 借势行业大咖背书，展现专业教学实力与良好的学习氛围\n改编角度: 拍摄魏老师音乐艺术坊的中西乐名家讲座或考级冲刺集训，主打大师面对面指导吸引家长", "my": "想学乐器，是不是觉得只能一个人闷着练，进步很慢？\n\n很多人以为学音乐就得花大钱找老师一对一，或者担心自己基础不好跟不上进度，只能自己在家里死磕。\n\n其实真不用这样，想学好音乐没那么难。\n\n第一，可以试下打 Group class。\n组团一起学其实更有意思，不仅能和其他人一起合奏，氛围也更好。\n现在我们的 Group class 是 RM420，满 4 人就能开班，还包乐器笛子，一共 12 堂课。\n这样学起来不枯燥，还能交到一起学音乐的朋友。\n\n第二，可以先从上门或者实体课程开始。\n不管你是住在附近还是想要线上学，都可以根据自己的时间来安排。\n我们提供华乐和西乐一站式音乐服务，从 1 对 1 课程到考级评估都有。\n这样能根据你的实际水平来调整进度，学得更扎实。\n\n第三，买乐器不用盲目花冤枉钱。\n刚开始接触乐器的时候，很多人不知道该买哪一种。\n我们这里不仅有乐器和配件买卖，买乐器还送 3 次免费调音。\n这样能省下不少后续维护的麻烦，用起来也更顺手。\n\n以前很多学员想学乐器，觉得只有自己一个人练很孤单，也不知道怎么挑选合适的乐器。\n现在找到适合的课程和一站式服务之后，不仅能系统地学习华乐或者西乐，还能顺便把乐器保养和调音的问题都解决了。\n\n请让我们知道您之前有学过吗？是小孩还是成人学习呢？\nWe have both chinese and western instruments & many more Services :)", "tags": "juliettemusic, juliettemusicandarts, pianomasterclass, annaviennaho, pianolessons", "bait": false, "type": "Video", "likes": 36, "comments": 0, "er": 7.47, "followers": 482, "date": "2026-12-08", "url": "https://www.instagram.com/p/DgqraVdxBo0/", "video": true, "ratio": 0, "score": 7.47, "status": "未处理", "x": 1.0}, {"id": "DeqQJlxgMzZ", "tracker": "WMAW 竞对", "competitor": "juliettemusic_academy", "caption": "🎶 Welcome to the Juliette Music & Arts Academy Family! 🤍\n\nWe are delighted to welcome Ms Ashley Tan as our new Vocal Faculty, and warmly welcome our vocal student, Ms Jamie, to the academy!\n\nWe look forward to sharing a wonderful musical journey filled with learning, growth, and beautiful music together. ✨\n\n#JulietteMusic #JulietteMusicAndArtsAcademy #VocalFaculty #MusicEducation #MusicalJourney", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 官宣新老师入驻 → 欢迎新学生加入 → 展望音乐旅程\n为什么火: 展现了音乐学院的活跃度与教学规模，给潜在学员信任感\n改编角度: 结合魏老师音乐艺术坊，发布新声乐老师或小组合奏班开课喜讯，吸引想学唱歌或新学员加入", "my": "很多成人想学乐器，以为只能一个人孤零零地对着老师上课。\n\n其实不是，大家总觉得学乐器很枯燥，只有1对1课程可以选择。\n\n我们可以尝试一下 Group class。\n\n1. 参加 Group class。我们可以和其他学员一起合奏，不仅更有氛围，也能互相学习。\n2. 了解我们的 Group class 价格是 RM420。这个课程包乐器比如笛子，包含12堂课，满4人就可以开班。\n3. 如果想体验看看，可以先报名 Trial。体验价是 RM80，让我们先感受一下课堂的节奏再做决定。\n\n以前很多客户觉得上课很孤单，或者不知道自己适不适合。\n\n现在有了团体班之后，大家不仅能结识一起学音乐的朋友，还能在轻松的氛围里慢慢进步。\n\n如果您对我们的音乐课程感兴趣，可以让我们知道您之前有学过吗，是小孩还是成人学习呢？\n\nWe have both chinese and western instruments & many more Services :)", "tags": "JulietteMusic, JulietteMusicAndArtsAcademy, VocalFaculty, MusicEducation, MusicalJourney", "bait": false, "type": "Image", "likes": 32, "comments": 0, "er": 6.64, "followers": 482, "date": "2026-10-19", "url": "https://www.instagram.com/p/DeqQJlxgMzZ/", "video": false, "ratio": 0, "score": 6.64, "status": "未处理", "x": 0.9}, {"id": "Dgv1YiMI1mq", "tracker": "WMAW 竞对", "competitor": "juliettemusic_academy", "caption": "🎼 1 active slot left\n\nOur 4-day Conducting Masterclass with Prof. Sigmund Thorp runs from 18 to 21 Jan 2027. It is an intensive course focused on practical conducting technique.\n\nThere is now only one place left for an active participant, with podium time. 🙌\n\nOther ways to join are still open:\n🎵 Option B: real podium time, without the full orchestra package\n👀 Observer: learn by watching and listening\n\nPlaces are first come, first served.\n\nSign up through the link in bio. 🔗\nQuestions? WhatsApp us on +60 11-7511 2116. 💬\n\n#conductingmasterclass #sigmundthorp #juliettemusic #conductingtechnique #masterclass #cherasKL", "transcript": "", "brk": "Hook类型: 稀缺性提示\n结构: 活动预告 → 剩余名额倒计时 → 参与选项说明 → 行动呼吁\n为什么火: 利用“仅剩最后1个名额”制造紧迫感，促使犹豫的目标受众快速决策\n改编角度: 针对魏老师音乐艺术坊的Group class，拍一条“12月/1月团课仅剩最后2个名额，包乐器只需RM420”的短视频或图文。", "my": "想学乐器又怕一个人孤单的朋友看过来 :)\n很多学员以为学音乐只能自己一个人在房间枯燥地练琴\n其实完全不是这样子的\n我们提供华乐和西乐一站式音乐服务\n今天跟您分享三个学音乐的好方法\n第一种方法是参加我们的音乐课程 Group\n这是一种团体班的学习方式\n最少四个人就可以开班\n而且还包乐器比如笛子\n十二堂课下来大家一起进步\n第二种方法是选择一对一课程\n这是目前最多学生选择的服务\n您可以根据自己的进度慢慢学习\n不管是小孩还是成人都可以参加\n第三种方法是购买我们的乐器或配件\n我们提供换弦、调音和维修等技术性服务\n买乐器还可以享有三次免费调音\n以前很多人想学音乐不知道去哪里找适合的班级\n现在您可以直接联系我们了解详情\n请让我们知道您之前有学过吗？是小孩还是成人学习呢？\n您可以私讯我们了解更多课程详情 :)", "tags": "conductingmasterclass, sigmundthorp, juliettemusic, conductingtechnique, masterclass, cherasKL", "bait": false, "type": "Carousel", "likes": 27, "comments": 0, "er": 5.6, "followers": 482, "date": "2026-12-10", "url": "https://www.instagram.com/p/Dgv1YiMI1mq/", "video": false, "ratio": 0, "score": 5.6, "status": "未处理", "x": 0.7}, {"id": "DegsfOWBjf_", "tracker": "WMAW 竞对", "competitor": "theguzhengacademy", "caption": "晚上想练琴，又怕吵到邻居？\n\n试试升级版的古筝止音条！\n减少琴弦余音，降低练习时的音量，\n让练琴时间更自由～\n\n采用柔软硅胶材质，不伤琴弦，\n使用方法也很简单！✨\n\n﹋﹋﹋\nWant to practise Guzheng at night but worried about disturbing your neighbours? \n\nTry our Guzheng Muting Strip! ✨\nReduces string resonance and lowers the volume,\ngiving you more freedom to practise anytime.\n\nMade from soft silicone that won’t damage your strings,\nand it‘s easy to use!\n\n📍 Available in stock in The Guzheng Academy, Kuala Lumpur.\n\n#TheGuzhengAcademy #GuzhengdiMalaysia \n#GuzhengAccessories #Guzheng #古筝止音", "transcript": "ног으로 foreign", "brk": "Hook类型: 痛点直击\n结构: 提出夜间练琴怕吵邻居的痛点 → 引出硅胶止音条配件 → 演示使用方法并促成购买\n为什么火: 精准切中大马公寓住户夜间练琴的刚需痛点，且配件价格门槛低、容易冲动消费\n改编角度: 拍摄魏老师店里的古筝止音条或笛子弱音配件，主打“怕吵到邻居/深夜也能练琴”的场景来带动配件及上门咨询", "my": "晚上想练古筝，又怕吵到隔壁邻居吗？\n\n很多人以为，想在家安心练琴只能花大钱去外面租琴房，或者干脆把音量调到极小，结果练得畏手畏脚，完全找不到弹琴的感觉。\n\n其实不用这么麻烦。\n\n只要用对方法，在家里随时练琴也能很安静。\n\n第一步，使用古筝止音条。\n只要把止音条卡在琴弦上，就能有效减少琴弦余音，降低练习时的音量。\n这样就算晚上想练琴，也不用担心打扰到别人，让你的练琴时间更自由。\n\n第二步，选择柔软硅胶材质的配件。\n采用柔软硅胶材质制作，安装和拆卸都很简单，而且完全不伤琴弦。\n新手也能自己动手装好，不费时间。\n\n第三步，找我们购买合适的乐器和配件。\n我们提供中西乐器和配件买卖，不管是琴弦还是止音配件都能在这里找到。\n不用到处找地方买，省下很多时间。\n\n以前想在家练琴总是有顾虑，卡在声音太大不敢弹。\n现在换了合适的方法，随时都能练习。\n\n您可以让我们知道您需要什么乐器或配件。\nWe have both chinese and western instruments & many more Services :)", "tags": "TheGuzhengAcademy, GuzhengdiMalaysia, GuzhengAccessories, Guzheng, 古筝止音", "bait": false, "type": "Video", "likes": 219, "comments": 2, "er": 4.89, "followers": 4521, "date": "2026-10-15", "url": "https://www.instagram.com/p/DegsfOWBjf_/", "video": true, "ratio": 0, "score": 4.98, "status": "未处理", "x": 1.5}, {"id": "DfPfE1wDwoj", "tracker": "WMAW 竞对", "competitor": "juliettemusic_academy", "caption": "Under the soft glow of the moonlight, music truly came home. 🌕✨\n\nWe are beyond grateful to every guest who joined us today for our sold-out Moonlight Concert, making it a captivating and full-house evening!\n\nA heartfelt thank you to our very own in-house teacher, Ms. Jez Low @cestlajez_guzheng , whose breathtaking performance on the guzheng transported us all. Her delicate touch, expressive depth, and mesmerizing technique brought every melody to life, leaving the entire room spellbound. 🎶✨\n\nThank you to our wonderful community for your overwhelming warmth and support. Sharing evenings like this with all of you is what makes our space so special.\n\nSwipe through to see some of our favorite moments from tonight! 📸👇", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 活动氛围文案 → 老师精彩表现 → 感谢社区支持\n为什么火: 用高雅的音乐会视觉与现场氛围营造出强烈的向往感与社区归属感。\n改编角度: 晒出魏老师音乐艺术坊的商演/音乐会现场，主打中西乐团演奏实力，吸引活动主办方和家长。", "my": "很多住在附近的家长以为，学乐器只能去很远的大型中心报一对一课程。\n其实不是这样的，真正省心又划算的方法，是在家门口就能找到一站式音乐服务。\n今天跟您分享三个学音乐和找商演的实用方法，让您轻松开始。\n第一点，您可以尝试我们的团体音乐课。\n像我们目前的音乐课程Group，只需要四人以上就能开班。\n这不仅能让大家一起学习，还直接包了笛子等乐器，十二堂课下来轻松又划算。\n第二点，如果您想要更针对性的指导，可以选择一对一课程。\n不论是小孩还是成人学习，我们都有丰富的课程让您挑选。\n您可以先了解自己的需求，让我们根据您的背景来建议合适的学习方式。\n第三点，除了学乐器，我们还提供婚礼乐队和商演服务。\n无论是少人演奏还是专业的一对一演出，都能满足您的活动需求。\n以前很多客户不知道去哪里找专业的乐器和商演，常常为了学乐器或者找乐队演出到处奔波。\n用了魏老师音乐艺术坊的一站式服务以后，不仅能在线上或实体上课，还能直接处理乐器和商演的需求。\n请让我们知道您之前有学过吗？是小孩还是成人学习呢？\n您可以私信我们了解更多详情，让我们为您安排合适的音乐服务。\nWe have both chinese and western instruments & many more Services :)", "tags": "", "bait": false, "type": "Carousel", "likes": 21, "comments": 1, "er": 4.56, "followers": 482, "date": "2026-11-02", "url": "https://www.instagram.com/p/DfPfE1wDwoj/", "video": false, "ratio": 0, "score": 4.98, "status": "未处理", "x": 0.7}, {"id": "DfMHOB0s-It", "tracker": "WMAW 竞对", "competitor": "theguzhengacademy", "caption": "今天给大家带来古筝经典曲目《茉莉芬芳》的慢板片段 ❀\n\n这首曲子以江苏民歌《茉莉花》为素材创作，\n所以在整首曲子里，可以听到不少熟悉的《茉莉花》旋律。\n\n慢板部分的旋律比较细腻，\n演奏时除了音色的处理，也十分讲究情感的表达。\n\n“Jasmine Blossoms” is inspired by the traditional Chinese folk song 𝐽𝑎𝑠𝑚𝑖𝑛𝑒 𝐹𝑙𝑜𝑤𝑒𝑟, bringing out the gentle beauty of the melody.\n\n古筝演奏: @sara_heng 王惜盈院长\n使用古筝: 松柏古筝 Sobo - 入春 \n\n﹋﹋﹋\n\n在 #马来西亚古筝学院 我们会根据学生的程度与兴趣安排课程，从基本功到不同风格的曲目，循序渐进地学习。\nAt The Guzheng Academy (TGA), lessons are tailored to each student‘s level and interests, from fundamentals to a variety of musical styles.\n\n同学们也可以学习自己喜欢的流行歌曲哦！\nFrom traditional to pop covers, you can play your favourite songs with Guzheng too!\n\n欢迎 DM 预约试课 & 试琴 ♪\nDM us to start your Guzheng journey! Book a Trial Lesson or make an appointment with us to buy a Guzheng that suits you! \n\n#TheGuzhengAcademy #GuzhengdiMalaysia\n#马来西亚古筝 #古筝教学", "transcript": "you", "brk": "Hook类型: 经典名曲展示+演奏成果\n结构: 演奏片段欣赏 → 曲目背景与技巧解析 → 课程与试琴号召\n为什么火: 用高质量的古筝名曲演奏抓人眼球，精准吸引想学乐器的潜在学员\n改编角度: 魏老师音乐艺术坊可拍古筝或笛子经典名曲片段，顺势推广RM80古筝/乐器小班Group课或上门试课", "my": "想在家里附近学古筝又不知道怎么开始吗？\n\n很多人以为学华乐一定要从小练起，或者觉得买个乐器要花好几千块才能学。\n\n其实不是，只要选对适合自己的学习方式，成人或者零基础也可以慢慢上手。\n\n第一，可以先从基础的课程开始学起，我们提供1对1课程或者是 group class，让你可以根据自己的时间来安排。\n\n第二，如果你住在附近或者刚好有假期，也可以直接来试下打 group class，不仅能一起合奏，学习过程也比较轻松。\n\n第三，买乐器的时候不用担心买到不适合的，我们有各种中西乐器和配件，买乐器还会送你三次免费调音。\n\n以前很多学生想学音乐，常常因为找不到适合的老师或者离家太远而放弃。\n\n现在你可以直接让我们知道你之前有学过吗，是小孩还是成人学习呢。\n\n请让我们知道您之前有学过吗？是小孩还是成人学习呢，我们有提供华乐和西乐一站式音乐服务。\n\n你可以私信我们预约试课，或者让我们知道你想学什么乐器。\n\nWe have both chinese and western instruments & many more Services :)", "tags": "马来西亚古筝学院, TheGuzhengAcademy, GuzhengdiMalaysia, 马来西亚古筝, 古筝教学", "bait": false, "type": "Video", "likes": 208, "comments": 1, "er": 4.62, "followers": 4521, "date": "2026-11-01", "url": "https://www.instagram.com/p/DfMHOB0s-It/", "video": true, "ratio": 0, "score": 4.67, "status": "未处理", "x": 1.4}, {"id": "Df1I9rjmlEz", "tracker": "WMAW 竞对", "competitor": "theguzhengacademy", "caption": "继今年6月「筝承」古筝国际比赛后，Sara院长借着此次台北演出之行，与黄伟杰老师再度相聚，并走访参观「台北采樂琴筝」及「台湾筝乐团」排练厅。感谢黄老师的热情接待，也期待未来有更多机会促进两地古筝艺术的交流与合作。\n\n#马来西亚古筝学院 #古筝教学 \n#TheGuzhengAcademy\n#GuzhengdiMalaysia", "transcript": "", "brk": "Hook类型: 行业大咖联动/国际交流展示\n结构: 亮点展示 → 深度走访 → 合作展望\n为什么火: 展现出机构在行业内的专业背书与国际影响力，建立高信任度。\n改编角度: 拍摄魏老师团队走访交流或排练花絮，突出我们中西乐一站式的专业度与台前幕后实力。", "my": "您住在附近吗\n想学乐器又怕自己学不会吗\n很多人以为学乐器一定要买很贵的乐器\n或者是从小就要底子好才行\n其实不是这样的\n我们提供华乐和西乐一站式音乐服务\n今天跟您分享三个学音乐的实际方法\n第一点是您可以先从音乐课程开始了解\n我们有线上实体团体上门还有校园课程\n如果是想尝试团体学习\n音乐课程Group只要RM420\n包含12堂课还包乐器笛子\n最低四个人就可以开班了\n第二点是您可以直接跟我们沟通您的需求\n请让我们知道您之前有学过吗\n是小孩还是成人学习呢\n我们会根据您的背景给您合适的建议\n第三点是买乐器也不用担心学校老师卖太贵\n我们有中西乐器和配件买卖\n买乐器还送三次免费调音服务\n以前很多学生想学音乐\n不知道该选一对一还是团体课\n也不知道该买什么乐器才合适\n现在您可以直接联系我们\n告诉我们您想学什么乐器\n我们有华乐和西乐各种选择\n您可以随时让我们知道什么乐器或服务适合您\nWe have both chinese and western instruments and many more services :)", "tags": "马来西亚古筝学院, 古筝教学, TheGuzhengAcademy, GuzhengdiMalaysia", "bait": false, "type": "Carousel", "likes": 167, "comments": 0, "er": 3.69, "followers": 4521, "date": "2026-11-17", "url": "https://www.instagram.com/p/Df1I9rjmlEz/", "video": false, "ratio": 0, "score": 3.69, "status": "未处理", "x": 1.1}, {"id": "De6qKbDmhxJ", "tracker": "WMAW 竞对", "competitor": "theguzhengacademy", "caption": "朱雀 - 8系挖筝《睡莲》 🪷\n\n这周跟大家分享一台非常漂亮的朱雀挖筝！\n到货不到一周就被带走了 ♡\n\n图案源自法国印象派画家克劳德·莫奈的《睡莲》系列，\n以水为境，描绘睡莲、莲叶与光影交织的诗意景致，\n搭配整挖筝工艺，独特又耐看。\n\n这台古筝还搭配了同系列的 // 彩绘筝码 & 扳手 // \n细节也与琴身设计相呼应，让整体更显精致。🪷\n\n喜欢其他朱雀古筝款式，\n也欢迎 DM 我们了解详情与预订！\n\n#TheGuzhengAcademy #朱雀古筝 \n#WaterLilies #Guzheng #GuzhengdiMalaysia", "transcript": "", "brk": "Hook类型: 展示成果/好物分享\n结构: 晒出高颜值乐器 → 介绍工艺与设计细节 → 引导私信预订\n为什么火: 利用高品质乐器的稀缺性与艺术感，瞬间吸引学琴者的眼球与拥有欲。\n改编角度: 晒出魏老师音乐艺术坊刚到货的特色中西乐器或琵琶古筝，强调“到货几天就被学生带走/性价比高”，顺势推一波免费调音福利。", "my": "想要买到心仪的乐器，其实不用到处打听。\n\n很多人以为，买古筝一定要去总店挑，或者花大价钱买最贵的款式。\n\n其实不是，只要找到合适的款式，在附近就能挑选到。\n\n我们提供三个方法，帮您找到适合的乐器。\n\n第一，先了解自己喜欢的乐器款式。比如我们有古筝和笛子等各种中西乐器，您可以先来看看。\n\n第二，您可以直接联系我们。请让我们知道您之前有学过吗，是小孩还是成人学习呢。\n\n第三，我们提供一站式音乐服务。买乐器还附带维修、调音和换弦等技术性服务，让您买得安心。\n\n以前很多人买古筝，不知道去哪里买，也不知道价格怎么样。\n\n现在您可以直接跟我们联系，让我们知道您想要什么乐器或服务。\n\n有什么可以帮到您的吗，您可以私讯我们了解详情。\n\nWe have both chinese and western instruments & many more Services :)", "tags": "TheGuzhengAcademy, 朱雀古筝, WaterLilies, Guzheng, GuzhengdiMalaysia", "bait": false, "type": "Carousel", "likes": 141, "comments": 0, "er": 3.12, "followers": 4521, "date": "2026-10-25", "url": "https://www.instagram.com/p/De6qKbDmhxJ/", "video": false, "ratio": 0, "score": 3.12, "status": "未处理", "x": 0.9}, {"id": "De1Vqu3B2hg", "tracker": "WMAW 竞对", "competitor": "theguzhengacademy", "caption": "Reimagining Siti Nurhaliza’s timeless classic, \n‘𝗕𝘂𝗸𝗮𝗻 𝗖𝗶𝗻𝘁𝗮 𝗕𝗶𝗮𝘀𝗮’ on hand painted mini Guzheng. (new arrival!)\n\nGuzheng is not limited to any music cover! \nWhat song would you like to hear us play next? \nLeave a comment below! 💬\n\nReady to start your Guzheng journey? \nDM and book a trial lesson with us today!\n\n#TheGuzhengAcademy \n#GuzhengdiMalaysia\n#GuzhengLessons\n#SitiNurhaliza \n#BukanCintaBiasa", "transcript": "[\"Dark Moon Thomas Conservation Never his Aunty every week.\" iOS M lunatic esplanade you", "brk": "Hook类型: 身份共鸣与跨界混搭展示\n结构: 经典神曲前奏 → 创意迷你乐器展示 → 引导评论互动与预约试课\n为什么火: 用马来国宝级歌手的经典曲目打破古筝只能弹古风的刻板印象，创意十足\n改编角度: 拍魏老师团队用古筝或中西乐器跨界弹奏大马耳熟能详的流行歌（如梁静茹或本地金曲），引出RM80古筝小班/1对1试课", "my": "住在附近的你，是不是觉得学古筝只能弹传统老歌？\n\n很多人以为，想学流行曲或者特别的音乐，一定要买很贵的专业乐器，还要特地跑到很远的大城市上课。\n\n其实不是，古筝不只是局限于传统的音乐，流行歌一样可以弹得很好听。\n\n今天跟您分享三个学古筝的小方法。\n\n第一个，您可以试下从有兴趣的流行曲开始。比如 Siti Nurhaliza 的歌，或者是您平时听惯的旋律，先弹几句熟悉的，学起来就比较有动力。\n\n第二个，可以尝试下团体班。像我们这里的 Group class 是 RM420，满 4 人就能开班，还会直接包乐器，不用一开始就花大钱买整台回去。\n\n第三个，新手可以先从一堂 Trial 课开始。一节 Trial 课只要 RM80，先来体验看看手指怎么按弦，合不合适再决定。\n\n以前很多学生想学音乐，总觉得要买很贵的琴，卡在不知道从哪里开始。\n\n现在跟着自己的节奏慢慢学，住在附近的朋友下课直接就能过来上课。\n\n请让我们知道您之前有学过吗？是小孩还是成人学习呢？\n\n您可以给我们发个私讯，了解看看我们的课程。\n\nWe have both chinese and western instruments & many more Services :)", "tags": "TheGuzhengAcademy, GuzhengdiMalaysia, GuzhengLessons, SitiNurhaliza, BukanCintaBiasa", "bait": false, "type": "Video", "likes": 134, "comments": 0, "er": 2.96, "followers": 4521, "date": "2026-10-23", "url": "https://www.instagram.com/p/De1Vqu3B2hg/", "video": true, "ratio": 0, "score": 2.96, "status": "未处理", "x": 0.9}, {"id": "DfCKwsQhWIz", "tracker": "WMAW 竞对", "competitor": "theguzhengacademy", "caption": "松柏 · 新花想容 —— The Guzheng Academy × 松柏的定制款！\n\n如果你正在寻找一台适合初学者，\n但又想「一步到位」的古筝，不妨认识一下它。\n\n清雅耐看的设计，温润清晰的音色，加上亲民的价格，兼顾颜值、音色与性价比。\n\n这次就带大家一起开箱，看看这台由学院与松柏携手打造的定制款古筝吧！记得看到最后，听听它的真实音色！\n\n还想听更多古筝试听？\n别忘了到我们的 YouTube 频道，解锁更多演奏视频哦！\n\nThe SOBO “Blossoms in Grace” , a customised model in collaboration of TGA and SOBO!\n\nLooking for a Guzheng that’s perfect for beginners but also a great long-term investment? This one is worth getting to know.\n\nWith its elegant design, warm and clear tone, and an affordable price, it offers a lovely balance of sound and value.\n\nStay till the end for a sound demo! Check out more sound demo videos in our YouTube channel! \n\n#马来西亚古筝学院 #TheGuzhengAcademy\n#SoboGuzheng #GuzhengUnboxing #GuzhengReadyStock", "transcript": "", "brk": "Hook类型: 痛点直击\n结构: 痛点切入(初学者一步到位) → 产品亮点展示(颜值音色性价比) → 结尾听音色与行动呼吁\n为什么火: 精准击中初学者怕买错、买贵又想一步到位的纠结心理，开箱加音色试听增强信任感。\n改编角度: 魏老师音乐艺术坊可拍一支古筝/笛子开箱视频，主打学校老师卖太贵、这里买乐器还送3次免费调音。", "my": "很多初学者想学乐器，以为一定要花大钱买最贵的，或者先随便买个便宜的练习就好。\n\n其实不用这样，选对适合自己当前阶段的乐器更重要。\n\n我们提供华乐和西乐一站式音乐服务，很多人来问我们怎么选乐器。\n\n第一，先了解自己是兴趣还是专业学习。古筝从RM1600到RM8750都有，笛子从RM250到RM1090都有，看你的需求来挑。\n\n第二，新手可以先从体验课开始。我们的音乐课程有Group class只要RM420包乐器，还有1对1课程RM200，或者你可以先花RM80试下Trial。\n\n第三，买乐器不用担心后续保养。我们卖乐器送3次免费调音，还有专门的乐器调音、换弦和维修服务，帮你解决后顾之忧。\n\n以前学生买乐器怕买错，或者学到一半找不到人维修。\n\n现在来魏老师音乐艺术坊，不管是学音乐、买乐器还是找乐队商演，我们都能帮你。\n\n请让我们知道您之前有学过吗？是小孩还是成人学习呢？\n\nWe have both chinese and western instruments & many more Services :)", "tags": "马来西亚古筝学院, TheGuzhengAcademy, SoboGuzheng, GuzhengUnboxing, GuzhengReadyStock", "bait": false, "type": "Video", "likes": 109, "comments": 1, "er": 2.43, "followers": 4521, "date": "2026-10-28", "url": "https://www.instagram.com/p/DfCKwsQhWIz/", "video": true, "ratio": 0, "score": 2.48, "status": "未处理", "x": 0.7}]</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const SUPA = 'https://ukvzkcvzvifbpgagfvzm.supabase.co';
+const ANON = 'sb_publishable_lKzB77AJwpr7wqKJ2aJFYg_LLQct6zj';
+document.getElementById('updated').textContent = '数据更新于 2026-12-11 12:08 (GMT+8)';
+
+const $ = id => document.getElementById(id);
+const I = n => '<svg class="ic"><use href="#i-' + n + '"/></svg>';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n);
+const getKey = () => ANON;  // anon key is baked in — safe, can only change status
+const firstLine = c => ((c || '').split('\n').map(l => l.trim()).filter(Boolean)[0] || '(无文案)');
+const byRec = {}; DATA.forEach(d => byRec[d.id] = d);
+
+function toast(msg, ok) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  t.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ---- mission card ----
+function renderMission() {
+  const role = localStorage.getItem('tm_role') || '';
+  const name = localStorage.getItem('tm_name') || '';
+  const pend = DATA.filter(d => d.status === '未处理').length;
+  const hot = DATA.filter(d => d.status === '未处理' && (d.x || 0) >= 2).length;
+  const queue = DATA.filter(d => d.status === '拍摄中').length;
+  const done = DATA.filter(d => d.status === '已处理').length;
+  const m = $('mission');
+  if (role === 'Marketer') {
+    m.innerHTML = '<div class="mt">' + I('flame') + esc(name) + ',任务:从待挑选里选出值得拍的</div>'
+      + '<div class="md">待挑选 <b>' + pend + '</b> 条(其中真爆款 ×2+ 有 <b>' + hot + '</b> 条)'
+      + ' · 从下面清单直接选,或去雷达细看</div>';
+  } else if (role === 'Content Creator') {
+    m.innerHTML = '<div class="mt">' + I('video') + esc(name) + ',任务:清空拍摄中队列</div>'
+      + '<div class="md">队列还有 <b>' + queue + '</b> 条待做 · 已完成共 <b>' + done + '</b> 条</div>';
+  } else {
+    m.innerHTML = '<div class="mt">' + I('flame') + '团队概览</div>'
+      + '<div class="md">待挑选 <b>' + pend + '</b> 条 · 拍摄中 <b>' + queue + '</b> 条 · 已完成 <b>' + done + '</b> 条</div>';
+  }
+}
+
+function orderSections() {
+  // Marketer sees picks first; Creator sees shooting queue first
+  if ((localStorage.getItem('tm_role') || '') === 'Marketer') {
+    $('secShoot').parentNode.insertBefore($('secPick'), $('secShoot'));
+  } else {
+    $('secPick').parentNode.insertBefore($('secShoot'), $('secPick'));
+  }
+}
+
+// ---- identity ----
+function meLabel() {
+  const n = localStorage.getItem('tm_name'), r = localStorage.getItem('tm_role');
+  $('meLabel').innerHTML = n ? '<b>' + esc(n) + '</b>&nbsp;· ' + esc(r || '') : '未登记';
+}
+function showOverlay() {
+  $('oName').value = localStorage.getItem('tm_name') || '';
+  $('oRole').value = localStorage.getItem('tm_role') || 'Marketer';
+  $('overlay').classList.add('show');
+}
+$('oSave').onclick = () => {
+  const n = $('oName').value.trim();
+  if (!n) { $('oName').focus(); return; }
+  localStorage.setItem('tm_name', n);
+  localStorage.setItem('tm_role', $('oRole').value);
+  $('overlay').classList.remove('show');
+  meLabel(); orderSections(); renderMission();
+  refreshStatuses();
+};
+$('meBtn').onclick = showOverlay;
+meLabel();
+if (!localStorage.getItem('tm_name')) showOverlay();
+
+// ---- tabs ----
+document.querySelectorAll('.ntab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.ntab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + t.dataset.p));
+  if (t.dataset.p === 'radar' && !$('radarWrap').querySelector('iframe')) {
+    const f = document.createElement('iframe'); f.src = 'index.html'; $('radarWrap').appendChild(f);
+  }
+});
+
+// ---- status write ----
+async function setStatus(d, val) {
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?post_id=eq.' + encodeURIComponent(d.id), {
+      method: 'PATCH',
+      headers: { 'apikey': ANON, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ status: val })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    d.status = val;
+    cacheStatus(d.id, val);
+    toast('✓ @' + d.competitor + ' → ' + val, true);
+  } catch (e) {
+    toast('失败: ' + e.message, false);
+  }
+  renderWork();
+}
+
+// ---- 今日工作 ----
+function pillBtn(cls, icon, label) {
+  return '<button class="pill ' + cls + '">' + I(icon) + label + '</button>';
+}
+
+function renderWork() {
+  const pend = DATA.filter(d => d.status === '未处理');
+  const shoot = DATA.filter(d => d.status === '拍摄中');
+  const done = DATA.filter(d => d.status === '已处理');
+  $('stPending').textContent = pend.length;
+  $('stShoot').textContent = shoot.length;
+  $('stDone').textContent = done.length;
+
+  // shooting queue
+  const sl = $('shootList'); sl.innerHTML = '';
+  if (!shoot.length) sl.innerHTML = '<div class="none">队列是空的 — Marketer 去爆款雷达挑几条拖进「拍摄中」</div>';
+  shoot.forEach(d => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+      + ((d.x || 0) >= 2 ? '<span class="xb">×' + d.x + '</span>' : '')
+      + '<span class="hookline">' + esc(firstLine(d.caption)) + '</span>'
+      + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
+      + pillBtn('ok', 'check', '完成') + pillBtn('bad', 'x', '退回');
+    const btns = r.querySelectorAll('button');
+    btns[0].onclick = () => setStatus(d, '已处理');
+    btns[1].onclick = () => setStatus(d, '未处理');
+    sl.appendChild(r);
+  });
+
+  // picks
+  const picks = pend.filter(d => (d.x || 0) >= 2).sort((a, b) => (b.x || 0) - (a.x || 0)).slice(0, 8);
+  const pl = $('pickList'); pl.innerHTML = '';
+  if (!picks.length) pl.innerHTML = '<div class="none">暂时没有 ×2 以上的未处理爆款 — 等周一自动抓新数据</div>';
+  picks.forEach(d => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = '<span class="xb">×' + d.x + '</span>'
+      + '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+      + '<span class="hookline">' + esc(firstLine(d.caption))
+      + '<small>🔥' + d.score + ' · ER ' + d.er + '% · 💬' + fmt(d.comments) + '</small></span>'
+      + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
+      + pillBtn('ok', 'video', '选中拍摄') + pillBtn('bad', 'x', '跳过');
+    const btns = r.querySelectorAll('button');
+    btns[0].onclick = () => setStatus(d, '拍摄中');
+    btns[1].onclick = () => setStatus(d, '跳过');
+    pl.appendChild(r);
+  });
+  renderMission();
+}
+
+function applyStatusCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    Object.keys(c).forEach(rid => { const d = byRec[rid]; if (d) d.status = c[rid]; });
+  } catch (e) {}
+}
+
+function cacheStatus(rid, val) {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    c[rid] = val; localStorage.setItem('st_cache', JSON.stringify(c));
+  } catch (e) {}
+}
+
+// ---- live statuses from Supabase ----
+async function refreshStatuses() {
+  applyStatusCache(); renderWork();  // last-known statuses first
+  if (Date.now() - (+localStorage.getItem('st_ts') || 0) < 600000) return;  // 10-min throttle
+  localStorage.setItem('st_ts', String(Date.now()));
+  const fresh = {};
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?select=post_id,status', { headers: { 'apikey': ANON } });
+    if (!r.ok) return;
+    (await r.json()).forEach(row => {
+      const d = byRec[row.post_id];
+      if (d) d.status = row.status || '未处理';
+      if (row.status && row.status !== '未处理') fresh[row.post_id] = row.status;
+    });
+    localStorage.setItem('st_cache', JSON.stringify(fresh));
+    renderWork();
+  } catch (e) {}
+}
+
+orderSections();
+renderMission();
+renderWork();
+refreshStatuses();
+</script>
+<script>
+(function () {
+  var bs = document.querySelectorAll('.theme button');
+  function mark() { bs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === vrTheme.get())); }); }
+  bs.forEach(function (b) { b.addEventListener('click', function () { vrTheme.set(b.getAttribute('data-t')); }); });
+  document.addEventListener('themechange', mark);
+  mark();
+})();
+</script>
+</body>
+</html>
